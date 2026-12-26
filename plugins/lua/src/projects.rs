@@ -104,7 +104,7 @@ fn app(i: &ProjectInfo) -> Vec<(String, String)> {
         (
             "main.lua".into(),
             format!(
-                "local {m} = require(\"{m}\")\n\nlocal cart = {m}.Cart.new()\ncart:add({{ name = \"Apple\", price = 2 }})\ncart:add({{ name = \"Pear\", price = 3 }})\nprint(\"Items: \" .. #cart.items)\nprint(\"Total: \" .. cart:total())\n"
+                "package.path = \"src/?.lua;src/?/init.lua;\" .. package.path\n\nlocal {m} = require(\"{m}\")\n\nlocal cart = {m}.Cart.new()\ncart:add({{ name = \"Apple\", price = 2 }})\ncart:add({{ name = \"Pear\", price = 3 }})\nprint(\"Items: \" .. #cart.items)\nprint(\"Total: \" .. cart:total())\n"
             ),
         ),
         (
@@ -229,5 +229,32 @@ mod tests {
         );
         let a = app(&i);
         assert!(a.iter().any(|(p, _)| p == "src/my_shop/cart.lua"));
+    }
+
+    /// The new program runs from a plain terminal too, where nothing sets `LUA_PATH`.
+    #[test]
+    fn the_new_program_runs() {
+        let Some(lua) = ["lua5.4", "lua", "luajit", "lua5.1"].iter().find_map(|n| {
+            std::env::var_os("PATH")
+                .and_then(|p| std::env::split_paths(&p).map(|d| d.join(n)).find(|f| f.is_file()))
+        }) else {
+            eprintln!("no Lua here: skipped");
+            return;
+        };
+        let root = std::env::temp_dir().join(format!("daedalus-lua-app-{}", std::process::id()));
+        for (path, text) in app(&ProjectInfo::new("my-shop", "", "")) {
+            let file = root.join(path);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, text).unwrap();
+        }
+        let out = std::process::Command::new(lua)
+            .arg("main.lua")
+            .current_dir(&root)
+            .env_remove("LUA_PATH")
+            .env_remove("LUA_PATH_5_4")
+            .output()
+            .unwrap();
+        std::fs::remove_dir_all(&root).ok();
+        assert_eq!(String::from_utf8_lossy(&out.stdout), "Items: 2\nTotal: 5\n", "{out:?}");
     }
 }

@@ -377,18 +377,30 @@ mod tests {
         );
     }
 
-    /// A real run of `lua`, when this computer has one: a breakpoint in a module,
-    /// locals, a watch, a step, and the end.
+    /// A real run under every Lua this computer has: a breakpoint in a module, locals, a
+    /// watch, a step, and the end.
     #[test]
     fn debugs_a_real_program() {
-        let Some(lua) = ["lua5.4", "lua", "luajit", "lua5.1"]
-            .iter()
-            .find_map(|n| Env::default().find(n).or_else(|| which(n)))
-        else {
+        let mut found: Vec<PathBuf> = Vec::new();
+        for n in ["lua5.1", "lua5.2", "lua5.3", "lua5.4", "lua5.5", "lua", "luajit"] {
+            if let Some(f) = which(n)
+                && !found.iter().any(|g| g.canonicalize().ok() == f.canonicalize().ok())
+            {
+                found.push(f);
+            }
+        }
+        if found.is_empty() {
             eprintln!("no Lua here: skipped");
-            return;
-        };
-        let root = std::env::temp_dir().join(format!("daedalus-lua-debug-{}", std::process::id()));
+        }
+        for lua in found {
+            eprintln!("debugging under {}", lua.display());
+            debug_under(&lua);
+        }
+    }
+
+    fn debug_under(lua: &Path) {
+        let name = lua.file_name().unwrap().to_string_lossy().into_owned();
+        let root = std::env::temp_dir().join(format!("daedalus-lua-debug-{}-{name}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         std::fs::write(
             root.join("util.lua"),
@@ -402,7 +414,7 @@ mod tests {
         .unwrap();
         let mut env = Env::default();
         env.cache = root.join("cache");
-        let mut l = Launch::new(&lua, &["main.lua"]);
+        let mut l = Launch::new(lua, &["main.lua"]);
         l.dir = root.clone();
         let d = launch(&env, &root, l).unwrap();
         let child = std::process::Command::new(&d.launch.program)
@@ -463,9 +475,10 @@ mod tests {
         let DebugEvent::Paused { frames, .. } = next() else {
             panic!("stepped")
         };
-        // Over `return twice`, back in the caller: Lua tells no line again for the line
-        // of the call, so the next stop is the loop's.
-        assert_eq!((frames[0].name.as_str(), frames[0].line), ("main chunk", 3));
+        // Over `return twice`, back in the caller: PUC Lua goes on to the loop's line,
+        // LuaJIT stops on the line of the call again to finish its sum.
+        assert_eq!(frames[0].name, "main chunk");
+        assert!(matches!(frames[0].line, 3 | 4), "{name}: line {}", frames[0].line);
         cmd_tx.send(DebugCommand::Resume).unwrap();
         assert!(matches!(next(), DebugEvent::Resumed));
         assert!(matches!(next(), DebugEvent::Ended));

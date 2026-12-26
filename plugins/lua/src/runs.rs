@@ -11,8 +11,9 @@ use daedalus_ui::platform::project::Project;
 use crate::{debug, interp, rocks, servers, testing};
 
 pub fn all() -> [Arc<dyn RunType>; 4] {
-    // Tests before scripts: a spec file is run as a test.
-    [Arc::new(Busted), Arc::new(Love), Arc::new(LuaRocks), Arc::new(Script)]
+    // The program first, so a new project's Run starts it; a spec file still runs as a
+    // test, as the script leaves test files to busted.
+    [Arc::new(Love), Arc::new(Script), Arc::new(Busted), Arc::new(LuaRocks)]
 }
 
 /// Arguments as a shell would split them, with quotes but no escapes.
@@ -86,9 +87,21 @@ impl RunType for Script {
     fn target_is_file(&self) -> bool {
         true
     }
+    /// `main.lua` at the top, unless it is a LÖVE game's.
+    fn detect(&self, p: &Project) -> Vec<RunConfig> {
+        if !p.root.join("main.lua").is_file() || servers::is_love(&p.root) {
+            return Vec::new();
+        }
+        vec![RunConfig {
+            name: "main.lua".into(),
+            kind: "lua".into(),
+            target: "main.lua".into(),
+            ..RunConfig::default()
+        }]
+    }
     fn for_file(&self, p: &Project, file: &Path) -> Option<RunConfig> {
         let ext = file.extension()?.to_str()?;
-        if !matches!(ext, "lua" | "wlua") {
+        if !matches!(ext, "lua" | "wlua") || testing::is_test(&relative(p, file)) {
             return None;
         }
         Some(RunConfig {

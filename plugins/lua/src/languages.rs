@@ -328,7 +328,8 @@ pub fn register(r: &mut Registry) {
             patterns: &["*_spec.lua", "*_test.lua", "test_*.lua"],
             icon: icon!("test"),
         },
-        named(&["conf.lua", "main.lua"], icon!("love")),
+        // Only conf.lua: a main.lua is as often a plain program's.
+        named(&["conf.lua"], icon!("love")),
         named(
             &[
                 ".luarc.json",

@@ -129,7 +129,7 @@ fn app(i: &ProjectInfo) -> Vec<(String, String)> {
         (".gitignore".into(), GITIGNORE.into()),
         (
             "README.md".into(),
-            readme(i, "lua main.lua\nluarocks install --tree lua_modules busted\nbusted"),
+            readme(i, "lua main.lua\nluarocks install --tree lua_modules busted\nlua_modules/bin/busted"),
         ),
     ]
 }
@@ -235,8 +235,7 @@ mod tests {
     #[test]
     fn the_new_program_runs() {
         let Some(lua) = ["lua5.4", "lua", "luajit", "lua5.1"].iter().find_map(|n| {
-            std::env::var_os("PATH")
-                .and_then(|p| std::env::split_paths(&p).map(|d| d.join(n)).find(|f| f.is_file()))
+            std::env::var_os("PATH").and_then(|p| std::env::split_paths(&p).map(|d| d.join(n)).find(|f| f.is_file()))
         }) else {
             eprintln!("no Lua here: skipped");
             return;

@@ -21,7 +21,8 @@ pub const STYLUA: &str = "stylua";
 
 pub const MISSING: &str = "LuaLS is downloaded once: Settings › Languages & Frameworks › Lua.";
 
-const LUALS_ABOUT: &str = "Completion, errors as you type, hovers, Go to Declaration, Find Usages, Rename and Reformat Code.";
+const LUALS_ABOUT: &str =
+    "Completion, errors as you type, hovers, Go to Declaration, Find Usages, Rename and Reformat Code.";
 const STYLUA_ABOUT: &str = "Reformat Code for projects with a stylua.toml.";
 
 macro_rules! luals {
@@ -197,7 +198,12 @@ pub fn config(runtime: &str, minor: &str, root: &Path, u: Uses) -> Value {
     if rocks.is_dir() {
         library.push(rocks.to_string_lossy().into_owned());
     }
-    for (on, name) in [(u.love, "love2d"), (u.busted, "busted"), (u.busted, "luassert"), (u.openresty, "OpenResty")] {
+    for (on, name) in [
+        (u.love, "love2d"),
+        (u.busted, "busted"),
+        (u.busted, "luassert"),
+        (u.openresty, "OpenResty"),
+    ] {
         if on {
             library.push(format!("${{3rd}}/{name}/library"));
         }

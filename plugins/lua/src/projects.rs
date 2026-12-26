@@ -223,7 +223,10 @@ mod tests {
             assert!(files.iter().any(|(p, _)| p == t.open), "{}", t.id);
         }
         let r = rock(&i);
-        assert!(r.iter().any(|(p, t)| p == "my-shop-dev-1.rockspec" && t.contains("summary = \"A \\\"shop\\\".\"")));
+        assert!(
+            r.iter()
+                .any(|(p, t)| p == "my-shop-dev-1.rockspec" && t.contains("summary = \"A \\\"shop\\\".\""))
+        );
         let a = app(&i);
         assert!(a.iter().any(|(p, _)| p == "src/my_shop/cart.lua"));
     }

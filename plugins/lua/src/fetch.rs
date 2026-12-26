@@ -291,7 +291,11 @@ fn sha256(path: &Path) -> Result<String, String> {
     let out = process::tool("sha256sum", &[path.as_os_str()]).or_else(|_| {
         process::tool(
             "shasum",
-            &[std::ffi::OsStr::new("-a"), std::ffi::OsStr::new("256"), path.as_os_str()],
+            &[
+                std::ffi::OsStr::new("-a"),
+                std::ffi::OsStr::new("256"),
+                path.as_os_str(),
+            ],
         )
     })?;
     out.split_whitespace()

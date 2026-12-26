@@ -373,11 +373,7 @@ mod tests {
         let mut r = Registry::default();
         register(&mut r);
         for f in ["main.lua", "shop-1.0-1.rockspec", ".luacheckrc", ".busted"] {
-            assert_eq!(
-                r.language_of(std::path::Path::new(f)).map(|l| l.id),
-                Some("lua"),
-                "{f}"
-            );
+            assert_eq!(r.language_of(std::path::Path::new(f)).map(|l| l.id), Some("lua"), "{f}");
         }
         assert_eq!(r.language_of(std::path::Path::new("game.luau")).map(|l| l.id), None);
     }

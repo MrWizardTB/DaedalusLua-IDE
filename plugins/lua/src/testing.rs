@@ -228,7 +228,9 @@ pub fn marks(text: &str) -> Vec<TestMark> {
         let block = rest.contains("function");
         match word {
             "describe" | "context" | "insulate" | "expose" if block => {
-                let Some((name, filled)) = first_argument(rest) else { continue };
+                let Some((name, filled)) = first_argument(rest) else {
+                    continue;
+                };
                 out.push(TestMark {
                     line: n,
                     groups,
@@ -239,7 +241,9 @@ pub fn marks(text: &str) -> Vec<TestMark> {
                 open.push((ind, name));
             }
             "it" | "spec" | "test" => {
-                let Some((name, filled)) = first_argument(rest) else { continue };
+                let Some((name, filled)) = first_argument(rest) else {
+                    continue;
+                };
                 out.push(TestMark {
                     line: n,
                     groups,

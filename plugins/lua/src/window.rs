@@ -102,9 +102,15 @@ pub fn register(x: &mut Extensions) {
         })
         .icon("build")
         .when(has_rocks),
-        Action::new("lua-rocks-pack", "Pack a Rock (luarocks pack)", "Tools/LuaRocks", "", |i| {
-            with_spec(i, "Pack", "pack");
-        })
+        Action::new(
+            "lua-rocks-pack",
+            "Pack a Rock (luarocks pack)",
+            "Tools/LuaRocks",
+            "",
+            |i| {
+                with_spec(i, "Pack", "pack");
+            },
+        )
         .icon("archive")
         .when(has_rocks),
         Action::new("lua-rocks-busted", "Install busted", "Tools/LuaRocks", "", |i| {
@@ -318,7 +324,11 @@ impl ToolWindow for RocksWindow {
             for spec in &self.specs {
                 let key = spec.file.clone();
                 let open = self.is_open(&key);
-                let label = if spec.package.is_empty() { &spec.file } else { &spec.package };
+                let label = if spec.package.is_empty() {
+                    &spec.file
+                } else {
+                    &spec.package
+                };
                 let (r, resp) = row(ui, 26.0, false, label);
                 chevron(ui, open, r.left() + 12.0, r.center().y);
                 icons::color(ui.painter(), "rock", pos2(r.left() + 28.0, r.center().y), 15.0, p.dim);

@@ -149,7 +149,11 @@ impl RunType for Love {
     fn launch(&self, c: &RunConfig, p: &Project, env: &Env) -> Result<Launch, String> {
         let love = env.find("love").or_else(|| env.find("love2d")).ok_or(NO_LOVE)?;
         let folder = c.target.trim();
-        let game = if folder.is_empty() { p.root.clone() } else { p.root.join(folder) };
+        let game = if folder.is_empty() {
+            p.root.clone()
+        } else {
+            p.root.join(folder)
+        };
         if !game.join("main.lua").is_file() {
             return Err(format!("{} has no main.lua.", game.display()));
         }
@@ -221,14 +225,19 @@ impl RunType for Busted {
         if let Some(i) = &i {
             l.env = interp::vars(&p.root, i);
         }
-        l.env.push((testing::REPORT_VAR.into(), report.to_string_lossy().into_owned()));
+        l.env
+            .push((testing::REPORT_VAR.into(), report.to_string_lossy().into_owned()));
         Ok(with_args(l, c, p))
     }
     fn tests(&self, _c: &RunConfig, _p: &Project) -> bool {
         true
     }
     fn report(&self, c: &RunConfig, p: &Project, env: &Env) -> Option<Result<TestReport, String>> {
-        let root = if c.dir.is_empty() { p.root.clone() } else { p.root.join(&c.dir) };
+        let root = if c.dir.is_empty() {
+            p.root.clone()
+        } else {
+            p.root.join(&c.dir)
+        };
         testing::read(&testing::report_file(env, c), &root)
     }
     fn tests_in(&self, p: &Project, file: &Path, text: &str) -> Vec<TestMark> {
@@ -295,7 +304,10 @@ mod tests {
 
     #[test]
     fn arguments_split_like_a_shell() {
-        assert_eq!(words("make 'my rock-1.0-1.rockspec' -v"), vec!["make", "my rock-1.0-1.rockspec", "-v"]);
+        assert_eq!(
+            words("make 'my rock-1.0-1.rockspec' -v"),
+            vec!["make", "my rock-1.0-1.rockspec", "-v"]
+        );
         assert_eq!(words(""), Vec::<String>::new());
     }
 }

@@ -58,10 +58,16 @@ pub fn launch(env: &Env, root: &Path, mut l: Launch) -> Result<DebugLaunch, Stri
             return Err("mkfifo did not make the debugger's pipes.".into());
         }
     }
-    let cwd = if l.dir.as_os_str().is_empty() { root.to_path_buf() } else { l.dir.clone() };
+    let cwd = if l.dir.as_os_str().is_empty() {
+        root.to_path_buf()
+    } else {
+        l.dir.clone()
+    };
     l.args.insert(0, script.to_string_lossy().into_owned());
-    l.env.push(("DAEDALUS_DEBUG_DIR".into(), dir.to_string_lossy().into_owned()));
-    l.env.push(("DAEDALUS_DEBUG_CWD".into(), cwd.to_string_lossy().into_owned()));
+    l.env
+        .push(("DAEDALUS_DEBUG_DIR".into(), dir.to_string_lossy().into_owned()));
+    l.env
+        .push(("DAEDALUS_DEBUG_CWD".into(), cwd.to_string_lossy().into_owned()));
     Ok(DebugLaunch {
         launch: l,
         debugger: Arc::new(LuaDebugger { dir }),
@@ -184,7 +190,10 @@ fn frames(v: &Json) -> Vec<Frame> {
                     name: f["name"].as_str().unwrap_or("?").into(),
                     file: f["file"].as_str().map(PathBuf::from),
                     line: f["line"].as_u64().unwrap_or(1).saturating_sub(1) as usize,
-                    scopes: f["scopes"].as_array().map(|s| s.iter().map(value).collect()).unwrap_or_default(),
+                    scopes: f["scopes"]
+                        .as_array()
+                        .map(|s| s.iter().map(value).collect())
+                        .unwrap_or_default(),
                 })
                 .collect()
         })
@@ -225,7 +234,9 @@ impl LuaDebugger {
         std::thread::spawn(move || {
             for line in BufReader::new(reading).lines() {
                 let Ok(line) = line else { return };
-                let Ok(v) = serde_json::from_str::<Json>(&line) else { continue };
+                let Ok(v) = serde_json::from_str::<Json>(&line) else {
+                    continue;
+                };
                 let last = v["ev"] == "ended" || v["ev"] == "quit";
                 if ev.send(In::Event(v)).is_err() || last {
                     return;
@@ -273,8 +284,7 @@ impl LuaDebugger {
         to.send(&breakpoints_line(&breakpoints));
         to.send("{cmd=\"run\"}");
         events(DebugEvent::Ready);
-        loop {
-            let Ok(m) = rx.recv() else { break };
+        while let Ok(m) = rx.recv() {
             match m {
                 In::Event(v) => match v["ev"].as_str().unwrap_or_default() {
                     "paused" => events(DebugEvent::Paused {
@@ -361,7 +371,10 @@ mod tests {
             breakpoints_line(&b),
             "{cmd=\"breakpoints\", list={{file=\"/p/main.lua\", line=5, cond=\"i == 2\"}}}"
         );
-        assert_eq!(command_line(&DebugCommand::Step(Step::Out)), "{cmd=\"step\", kind=\"out\"}");
+        assert_eq!(
+            command_line(&DebugCommand::Step(Step::Out)),
+            "{cmd=\"step\", kind=\"out\"}"
+        );
     }
 
     /// A real run of `lua`, when this computer has one: a breakpoint in a module,
@@ -420,14 +433,18 @@ mod tests {
         });
         let next = || ev_rx.recv_timeout(Duration::from_secs(10)).expect("an event");
         assert!(matches!(next(), DebugEvent::Ready));
-        let DebugEvent::Paused { reason, frames } = next() else { panic!("paused") };
+        let DebugEvent::Paused { reason, frames } = next() else {
+            panic!("paused")
+        };
         assert_eq!(reason, "Breakpoint");
         assert_eq!((frames[0].name.as_str(), frames[0].line), ("double", 3));
         assert_eq!(frames[0].file.as_deref(), Some(root.join("util.lua").as_path()));
         assert_eq!(frames[1].line, 4, "called from the loop");
         let locals = frames[0].scopes[0].reference.clone().unwrap();
         cmd_tx.send(DebugCommand::Expand(locals.clone())).unwrap();
-        let DebugEvent::Children { reference, values } = next() else { panic!("children") };
+        let DebugEvent::Children { reference, values } = next() else {
+            panic!("children")
+        };
         assert_eq!(reference, locals);
         let twice = values.iter().find(|v| v.name == "twice").expect("twice");
         assert_eq!((twice.text.as_str(), twice.kind.as_str()), ("4", "number"));
@@ -437,11 +454,15 @@ mod tests {
                 text: "total + i".into(),
             })
             .unwrap();
-        let DebugEvent::Evaluated { result, .. } = next() else { panic!("evaluated") };
+        let DebugEvent::Evaluated { result, .. } = next() else {
+            panic!("evaluated")
+        };
         assert_eq!(result.unwrap().text, "4", "total 2 and i 2, in the caller's frame");
         cmd_tx.send(DebugCommand::Step(Step::Over)).unwrap();
         assert!(matches!(next(), DebugEvent::Resumed));
-        let DebugEvent::Paused { frames, .. } = next() else { panic!("stepped") };
+        let DebugEvent::Paused { frames, .. } = next() else {
+            panic!("stepped")
+        };
         // Over `return twice`, back in the caller: Lua tells no line again for the line
         // of the call, so the next stop is the loop's.
         assert_eq!((frames[0].name.as_str(), frames[0].line), ("main chunk", 3));
@@ -456,10 +477,6 @@ mod tests {
     }
 
     fn which(name: &str) -> Option<PathBuf> {
-        std::env::var_os("PATH").and_then(|p| {
-            std::env::split_paths(&p)
-                .map(|d| d.join(name))
-                .find(|f| f.is_file())
-        })
+        std::env::var_os("PATH").and_then(|p| std::env::split_paths(&p).map(|d| d.join(name)).find(|f| f.is_file()))
     }
 }

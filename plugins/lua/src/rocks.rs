@@ -81,7 +81,9 @@ fn list_of(text: &str, key: &str) -> Vec<String> {
         }
         let rest = text[at..].trim_start();
         let Some(rest) = rest.strip_prefix('=') else { continue };
-        let Some(rest) = rest.trim_start().strip_prefix('{') else { continue };
+        let Some(rest) = rest.trim_start().strip_prefix('{') else {
+            continue;
+        };
         let Some(end) = rest.find('}') else { continue };
         let body = &rest[..end];
         let b = body.as_bytes();
@@ -141,7 +143,9 @@ pub struct Installed {
 pub fn installed(root: &Path) -> Vec<Installed> {
     let base = root.join(TREE).join("lib").join("luarocks");
     let mut out = Vec::new();
-    let Ok(trees) = std::fs::read_dir(&base) else { return out };
+    let Ok(trees) = std::fs::read_dir(&base) else {
+        return out;
+    };
     for t in trees.flatten() {
         if !t.file_name().to_string_lossy().starts_with("rocks-") {
             continue;
@@ -181,7 +185,9 @@ pub fn launch(env: &Env, root: &Path, args: &[String]) -> Result<Launch, String>
 pub fn project_args(root: &Path, minor: Option<&str>, args: &[String]) -> Vec<String> {
     let mut out = Vec::new();
     let command = args.iter().find(|a| !a.starts_with('-')).map(String::as_str);
-    let has_tree = args.iter().any(|a| a.starts_with("--tree") || a == "--local" || a == "--global");
+    let has_tree = args
+        .iter()
+        .any(|a| a.starts_with("--tree") || a == "--local" || a == "--global");
     if command.is_some_and(|c| TREE_COMMANDS.contains(&c)) && !has_tree {
         out.push(format!("--tree={}", root.join(TREE).to_string_lossy()));
     }
@@ -232,7 +238,10 @@ build = { type = "builtin", modules = { shop = "src/shop/init.lua" } }
             project_args(root, None, &a(&["install", "--local", "busted"])),
             a(&["install", "--local", "busted"])
         );
-        assert_eq!(project_args(root, None, &a(&["search", "lpeg"])), a(&["search", "lpeg"]));
+        assert_eq!(
+            project_args(root, None, &a(&["search", "lpeg"])),
+            a(&["search", "lpeg"])
+        );
     }
 
     #[test]

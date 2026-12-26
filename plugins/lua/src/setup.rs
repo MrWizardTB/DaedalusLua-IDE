@@ -66,9 +66,16 @@ pub fn is_lua(root: &Path) -> bool {
             })
         })
     };
-    [".luarc.json", ".luarc.jsonc", ".busted", "stylua.toml", ".stylua.toml", ".luacheckrc"]
-        .iter()
-        .any(|f| root.join(f).is_file())
+    [
+        ".luarc.json",
+        ".luarc.jsonc",
+        ".busted",
+        "stylua.toml",
+        ".stylua.toml",
+        ".luacheckrc",
+    ]
+    .iter()
+    .any(|f| root.join(f).is_file())
         || has_lua(root)
         || has_lua(&root.join("src"))
         || has_lua(&root.join("lua"))
@@ -112,7 +119,10 @@ fn tick(ide: &mut Ide) {
             rocks: p.root.join("lua_modules").join("share").is_dir(),
         };
         let st = ide.part::<State>();
-        let restart = st.serving.as_ref().is_some_and(|was| was.root == now.root && *was != now);
+        let restart = st
+            .serving
+            .as_ref()
+            .is_some_and(|was| was.root == now.root && *was != now);
         st.serving = Some(now);
         if restart {
             ide.code.restart();
@@ -225,7 +235,10 @@ fn page(ui: &mut Ui, ide: &mut Ide) {
             ui.set_width(ui.available_width().min(560.0));
             ui.label(RichText::new(s.name).font(theme::semibold(13.0)).color(p.text));
             ui.label(small(s.about.into()));
-            ui.label(small(format!("Version {} · {} licence. {mb} MB.", s.version, s.licence)));
+            ui.label(small(format!(
+                "Version {} · {} licence. {mb} MB.",
+                s.version, s.licence
+            )));
             ui.add_space(4.0);
             ui.horizontal(|ui| match fetches.iter().find(|f| std::ptr::eq(f.pinned, s)) {
                 Some(f) => {

@@ -15,7 +15,9 @@ pub const NO_LUA: &str = "Lua was not found. Install it (lua.org, your system's 
      or hererocks), then choose it in Settings › Languages & Frameworks › Lua.";
 
 /// The programs looked for on the PATH, in this order.
-pub const NAMES: &[&str] = &["lua", "lua5.4", "lua54", "luajit", "lua5.5", "lua5.3", "lua53", "lua5.2", "lua5.1", "lua51"];
+pub const NAMES: &[&str] = &[
+    "lua", "lua5.4", "lua54", "luajit", "lua5.5", "lua5.3", "lua53", "lua5.2", "lua5.1", "lua51",
+];
 
 /// A Lua interpreter.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -223,7 +225,9 @@ pub fn vars(root: &Path, i: &Interpreter) -> Vec<(String, String)> {
     let v = i.minor();
     let modules = root.join("lua_modules");
     let m = modules.to_string_lossy();
-    let path = format!("./?.lua;./?/init.lua;./src/?.lua;./src/?/init.lua;{m}/share/lua/{v}/?.lua;{m}/share/lua/{v}/?/init.lua;;");
+    let path = format!(
+        "./?.lua;./?/init.lua;./src/?.lua;./src/?/init.lua;{m}/share/lua/{v}/?.lua;{m}/share/lua/{v}/?/init.lua;;"
+    );
     let cpath = format!("./?.so;{m}/lib/lua/{v}/?.so;;");
     let suffix = match v {
         "5.1" => "",
@@ -244,8 +248,14 @@ mod tests {
 
     #[test]
     fn versions_and_runtimes() {
-        assert_eq!(parse_version("Lua 5.4.6  Copyright (C) 1994-2023 Lua.org, PUC-Rio\n"), "Lua 5.4.6");
-        assert_eq!(parse_version("LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall."), "LuaJIT 2.1.1703358377");
+        assert_eq!(
+            parse_version("Lua 5.4.6  Copyright (C) 1994-2023 Lua.org, PUC-Rio\n"),
+            "Lua 5.4.6"
+        );
+        assert_eq!(
+            parse_version("LuaJIT 2.1.1703358377 -- Copyright (C) 2005-2023 Mike Pall."),
+            "LuaJIT 2.1.1703358377"
+        );
         assert_eq!(parse_version("bash: no"), "");
         assert_eq!(runtime_of("Lua 5.1.5"), "Lua 5.1");
         assert_eq!(runtime_of("Lua 5.3.6"), "Lua 5.3");

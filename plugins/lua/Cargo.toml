@@ -1,0 +1,17 @@
+[package]
+name = "daedalus-plugin-lua"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+description = "Lua with LuaLS and StyLua, runs, LÖVE, LuaRocks, busted tests and a debugger for the Daedalus Platform"
+
+[dependencies]
+daedalus-ui.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tree-sitter.workspace = true
+tree-sitter-lua.workspace = true
+
+[lints]
+workspace = true

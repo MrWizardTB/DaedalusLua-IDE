@@ -1,0 +1,17 @@
+[package]
+name = "daedalus-lua"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+description = "Daedalus Lua: an IDE for Lua"
+
+[dependencies]
+daedalus-ai.workspace = true
+daedalus-plugin-database.workspace = true
+daedalus-plugin-lua.workspace = true
+daedalus-plugin-web.workspace = true
+daedalus-ui.workspace = true
+
+[lints]
+workspace = true

@@ -69,8 +69,16 @@ fn with_spec(ide: &mut Ide, title: &str, command: &str) {
     }
 }
 
+/// `install --only-deps` leaves test dependencies out; `test --prepare` installs those
+/// too (and the others), so it is used when the rockspec has some.
 fn install_deps(ide: &mut Ide) {
-    with_spec(ide, "Install Dependencies", "install --only-deps");
+    let tests = ide.project.as_ref().is_some_and(|p| {
+        rocks::rockspecs(&p.root)
+            .first()
+            .is_some_and(|s| !s.test_dependencies.is_empty())
+    });
+    let command = if tests { "test --prepare" } else { "install --only-deps" };
+    with_spec(ide, "Install Dependencies", command);
 }
 
 fn all_tests(ide: &mut Ide) {
@@ -137,7 +145,16 @@ impl RocksWindow {
     fn sources(root: &Path, specs: &[Rockspec]) -> Vec<PathBuf> {
         let mut f: Vec<PathBuf> = specs.iter().map(|s| root.join(&s.file)).collect();
         f.push(root.to_path_buf());
-        f.push(root.join(rocks::TREE).join("lib").join("luarocks"));
+        let lib = root.join(rocks::TREE).join("lib").join("luarocks");
+        // An install changes `rocks-5.4/`, not the folder above it.
+        if let Ok(rd) = std::fs::read_dir(&lib) {
+            f.extend(
+                rd.flatten()
+                    .map(|e| e.path())
+                    .filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("rocks-"))),
+            );
+        }
+        f.push(lib);
         f
     }
 

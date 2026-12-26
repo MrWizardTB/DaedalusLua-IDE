@@ -1,5 +1,5 @@
 //! The debugger: the program runs under our Lua debugger (`lua/daedalus_debug.lua`),
-//! which works in every Lua from 5.1 to 5.5 and in LuaJIT, with nothing to install. It
+//! written for Lua 5.1 to 5.5 and LuaJIT (tested on 5.1, 5.4 and LuaJIT), with nothing to install. It
 //! talks over two named pipes in a folder of its own: JSON events from it, Lua tables to
 //! it (see the top of that file).
 

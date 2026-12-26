@@ -113,7 +113,7 @@ impl RunType for Script {
         true
     }
     fn debug(&self, c: &RunConfig, p: &Project, env: &Env) -> Option<Result<DebugLaunch, String>> {
-        Some(self.launch(c, p, env).and_then(|l| debug::launch(env, p, l)))
+        Some(self.launch(c, p, env).and_then(|l| debug::launch(env, &p.root, l)))
     }
 }
 

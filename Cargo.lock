@@ -707,7 +707,7 @@ dependencies = [
 
 [[package]]
 name = "daedalus-lua"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "daedalus-ai",
  "daedalus-plugin-database",
@@ -741,7 +741,7 @@ dependencies = [
 
 [[package]]
 name = "daedalus-plugin-lua"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "daedalus-ui",
  "serde",

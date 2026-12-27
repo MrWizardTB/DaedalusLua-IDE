@@ -1,4 +1,4 @@
-# Daedalus Lua 1.0.0
+# Daedalus Lua 1.0.1
 
 An IDE for Lua, on the Daedalus Platform. Free and open source, under the [MIT licence](LICENSE).
 

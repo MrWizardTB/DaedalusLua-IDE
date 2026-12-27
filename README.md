@@ -19,13 +19,10 @@ New Project offers a **Lua Application** (`main.lua`, modules in `src`, busted s
 
 ## Build
 
-The [Daedalus Platform](https://github.com/MrWizardTB/DaedalusPlatform) has to be cloned
-beside it, as `../DaedalusPlatform`, and [Daedalus Web](https://github.com/MrWizardTB/DaedalusWeb-IDE)
-as `../DaedalusWeb`. For this release:
+This repository holds all the IDE's source code: `core/` contains the Daedalus core and Daedalus
+Web's plugins, so one clone builds the whole IDE.
 
     git clone https://github.com/MrWizardTB/DaedalusLua-IDE.git DaedalusLua
-    git clone -b v1.0.6 https://github.com/MrWizardTB/DaedalusPlatform.git DaedalusPlatform
-    git clone -b v1.0.6 https://github.com/MrWizardTB/DaedalusWeb-IDE.git DaedalusWeb
     cd DaedalusLua
     scripts/cargo-safe run -p daedalus-lua -- FOLDER
 
@@ -35,6 +32,9 @@ Tests: `scripts/cargo-safe test -p daedalus-plugin-lua`. The debugger's test run
 |---|---|
 | `app` | `main.rs`: the name, the logo and the list of plugins |
 | `plugins/lua` | The Lua plugin: language, LuaLS and StyLua, runs, busted, the debugger, LuaRocks, new projects |
+| `core/crates` | The Daedalus core: text, platform, UI and AI. Copied from [Daedalus Platform](https://github.com/MrWizardTB/DaedalusPlatform), branch `fast-v1`, commit 3d327ca |
+| `core/plugins` | The Web and Database plugins. Copied from [Daedalus Web](https://github.com/MrWizardTB/DaedalusWeb-IDE), tag v1.0.6 |
+| `core/assets` | The core's icons, fonts, themes and brand |
 | `brand` | Logo and tiles (from the Daedalus Studio brand) |
 
 ## Tested, and not yet
